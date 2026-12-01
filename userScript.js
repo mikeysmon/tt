@@ -114,12 +114,13 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
   // --------------------------------------------------------------- style
   // Mega Greninja "Water Shuriken" theme, colors taken from the Mega Greninja art:
   //   plate  - indigo swirl (#1E0F6B) warming to violet, ~75% opaque so every scene stays readable
-  //   stripe - orange swirl (#FF6A13) fading into tongue pink (#F25C8E) along the bottom edge
+  //   stripe - orange swirl (#FF6A13) fading into tongue pink (#F25C8E), set just inside the
+  //            bottom edge so a scrolled-away line never leaves an orange hairline at the top
   //   text   - ice cyan with a crisp indigo outline and a soft shuriken-blue (#3CC4F5) glow
   // Line height and vertical padding match YouTube's own metrics: rolling captions scroll by
   // YouTube's line height, and taller lines got cut in half ("glitched downward").
   var COLOR = '#D2F5FF';
-  var BG = 'linear-gradient(90deg, #FF6A13, #F25C8E) left bottom / 100% 0.085em no-repeat,' +
+  var BG = 'linear-gradient(90deg, #FF6A13, #F25C8E) left 0 bottom 0.07em / 100% 0.085em no-repeat,' +
            ' linear-gradient(100deg, rgba(30, 15, 107, 0.82) 0%, rgba(50, 20, 118, 0.76) 60%, rgba(78, 24, 112, 0.72) 100%)';
   var SHADOW = '1px 1px 0 #120A45, -1px 1px 0 #120A45, 1px -1px 0 #120A45, -1px -1px 0 #120A45,' +
                ' 0 0 0.35em rgba(60, 196, 245, 0.55)';
