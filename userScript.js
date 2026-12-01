@@ -113,7 +113,9 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
 
   // --------------------------------------------------------------- style
   // Netflix look: Inter SemiBold with a soft layered shadow
-  var SHADOW = '0px 0px 2px rgba(0, 0, 0, 0.9), 0px 2px 6px rgba(0, 0, 0, 0.7), 0px 4px 16px rgba(0, 0, 0, 0.45)';
+  // Mega Greninja colors: water-shuriken cyan text, deep navy edge, orange glow
+  var COLOR = '#7FDBFF';
+  var SHADOW = '0px 0px 2px rgba(27, 20, 100, 1), 0px 2px 6px rgba(27, 20, 100, 0.85), 0px 0px 14px rgba(232, 89, 12, 0.6)';
   var SIZE = 0.05;  // of screen height
   var FONT = 'Inter, Roboto, Arial, sans-serif';
   var weight = '500';  // Roboto Medium until Inter has downloaded
@@ -134,7 +136,7 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
     '.ytp-caption-window-container .captions-text,',
     '.ytp-caption-window-container .caption-visual-line { background: transparent !important; }',
     '.ytp-caption-segment {',
-    '  color: #FFFFFF !important; background: transparent !important;',
+    '  color: ' + COLOR + ' !important; background: transparent !important;',
     '  font-family: ' + FONT + ' !important; letter-spacing: -0.005em !important;',
     '  text-shadow: ' + SHADOW + ' !important;',
     '}'
@@ -179,7 +181,7 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
     for (var i = 0; i < segs.length; i++) {
       setImp(segs[i], 'font-size', size);
       setImp(segs[i], 'background-color', 'transparent');
-      setImp(segs[i], 'color', '#FFFFFF');
+      setImp(segs[i], 'color', COLOR);
       setImp(segs[i], 'font-weight', weight);
       setImp(segs[i], 'font-family', FONT);
       setImp(segs[i], 'letter-spacing', '-0.005em');
