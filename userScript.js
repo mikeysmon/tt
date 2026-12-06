@@ -277,3 +277,38 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
 
   window.__captions5 = { fixText: fixText, startsSentence: startsSentence, looksCased: looksCased };
 })();
+
+// === TEMP caption debug overlay (dev branch only) ===
+(function() {
+  function d(el) {
+    if (!el) return 'none';
+    var cs = getComputedStyle(el);
+    return 'h=' + el.offsetHeight + ' top=' + el.offsetTop + ' ov=' + cs.overflow + ' pos=' + cs.position +
+      ' tf=' + cs.transform + ' style="' + (el.getAttribute('style') || '') + '"';
+  }
+  function tick() {
+    var box = document.getElementById('_capdbg');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = '_capdbg';
+      box.style.cssText = 'position:fixed;left:10px;top:10px;width:1100px;z-index:99999;background:rgba(0,0,0,.85);color:#0f0;font:16px monospace;white-space:pre-wrap;word-break:break-all;padding:6px;pointer-events:none';
+      document.body.appendChild(box);
+    }
+    var out = 'vh=' + window.innerHeight + '\n';
+    var c = document.querySelector('.ytp-caption-window-container');
+    out += 'CONT ' + d(c) + '\n';
+    var w = c && c.querySelector('.caption-window');
+    if (w) {
+      out += 'WIN class=' + w.className + ' ' + d(w) + '\n';
+      var t = w.querySelector('.captions-text');
+      out += 'TEXT ' + d(t) + '\n';
+      var ls = w.querySelectorAll('.caption-visual-line');
+      for (var i = 0; i < ls.length; i++) out += 'LINE' + i + ' ' + d(ls[i]) + '\n';
+      var s = w.querySelector('.ytp-caption-segment');
+      out += 'SEG ' + d(s) + '\n';
+      out += 'HTML ' + w.outerHTML.replace(/>[^<]+</g, '>~<').slice(0, 900);
+    }
+    box.textContent = out;
+  }
+  setInterval(tick, 500);
+})();
