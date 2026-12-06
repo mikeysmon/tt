@@ -196,7 +196,7 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
       segKey = key;
       segStyle = [
         ['font-size', size], ['color', COLOR], ['background', 'transparent'], ['font-weight', weight],
-        ['font-family', FONT], ['letter-spacing', '0.01em'], ['line-height', px(lineH)],
+        ['font-family', FONT], ['letter-spacing', '0.01em'], ['line-height', px(lineH)], ['vertical-align', 'top'],
         ['text-shadow', SHADOW], ['box-shadow', 'none'], ['padding', '0'], ['border-radius', '0']
       ];
     }
@@ -233,10 +233,12 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
     if (!text) return;
     var lines = text.querySelectorAll('.caption-visual-line').length;
     if (!lines) return;
+    var lh = text.offsetHeight / lines;            // measured: what YouTube scrolls by
+    if (!(lh > 0)) return;
     var m = /translateY\((-?[\d.]+)px\)/.exec(text.style.transform || '');
-    var scrolled = m ? Math.round(-parseFloat(m[1]) / lineH) : 0;
+    var scrolled = m ? Math.round(-parseFloat(m[1]) / lh) : 0;
     var rows = Math.max(1, lines - Math.max(0, scrolled));
-    setImp(win, 'height', px(rows * lineH));
+    setImp(win, 'height', px(rows * lh));
   }
 
   // ------------------------------------------------------------ plumbing
