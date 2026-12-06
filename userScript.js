@@ -148,7 +148,7 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
     '  color: ' + COLOR + ' !important; background: transparent !important;',
     '  font-family: ' + FONT + ' !important; letter-spacing: 0.01em !important;',
     '  text-shadow: ' + SHADOW + ' !important; box-shadow: none !important;',
-    '  padding: 0 !important; border-radius: 0 !important; line-height: 1.3 !important;',
+    '  padding: 0 !important; border-radius: 0 !important;',
     '}'
   ].join('\n');
 
@@ -184,15 +184,19 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
   }
 
   // The full segment style is built once (and again only when the font or screen size changes).
-  var segStyle = null, segKey = '';
+  // Line height is a whole number of pixels: YouTube scrolls rolling captions by measured line
+  // heights, and fractional lines (54px * 1.3 = 70.2px) left the clip edge cutting through text.
+  var segStyle = null, segKey = '', lineH = 70;
   function currentSegStyle() {
-    var size = px((window.innerHeight || 1080) * SIZE);
+    var fs = Math.round((window.innerHeight || 1080) * SIZE);
+    var size = px(fs);
+    lineH = Math.round(fs * 1.3);
     var key = size + '|' + weight;
     if (key !== segKey) {
       segKey = key;
       segStyle = [
         ['font-size', size], ['color', COLOR], ['background', 'transparent'], ['font-weight', weight],
-        ['font-family', FONT], ['letter-spacing', '0.01em'], ['line-height', '1.3'],
+        ['font-family', FONT], ['letter-spacing', '0.01em'], ['line-height', px(lineH)], ['vertical-align', 'top'],
         ['text-shadow', SHADOW], ['box-shadow', 'none'], ['padding', '0'], ['border-radius', '0']
       ];
     }
@@ -214,6 +218,27 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
     var st = currentSegStyle();
     var segs = win.querySelectorAll('.ytp-caption-segment');
     for (var i = 0; i < segs.length; i++) styleSegment(segs[i], st);
+    var lines = win.querySelectorAll('.caption-visual-line');
+    for (var j = 0; j < lines.length; j++) setImp(lines[j], 'line-height', px(lineH));
+    fitRollup(win);
+  }
+
+  // Rolling (auto-generated) captions sit in a clipped window whose height YouTube sizes for its
+  // own smaller text (127px = 2 of its lines), while it scrolls the text up by our measured lines.
+  // The bigger lines then overflowed the clip and the edge cut through the top and bottom rows.
+  // Size the window to exactly the rows still showing: all lines minus the ones scrolled away.
+  function fitRollup(win) {
+    if (!win.classList || !win.classList.contains('ytp-rollup-mode')) return;
+    var text = win.querySelector('.captions-text');
+    if (!text) return;
+    var lines = text.querySelectorAll('.caption-visual-line').length;
+    if (!lines) return;
+    var lh = text.offsetHeight / lines;            // measured: what YouTube scrolls by
+    if (!(lh > 0)) return;
+    var m = /translateY\((-?[\d.]+)px\)/.exec(text.style.transform || '');
+    var scrolled = m ? Math.round(-parseFloat(m[1]) / lh) : 0;
+    var rows = Math.max(1, lines - Math.max(0, scrolled));
+    setImp(win, 'height', px(rows * lh));
   }
 
   // ------------------------------------------------------------ plumbing
@@ -240,14 +265,16 @@ var e,t,i="function"==typeof Symbol?Symbol:{},n=i.iterator||"@@iterator",a=i.toS
 
   // YouTube also re-positions caption windows without changing their text (and animates them
   // every frame while its menus move). For those style-only changes just keep the window
-  // centered: a few reads, and no writes unless YouTube actually moved it sideways.
+  // centered and sized: a few reads, and no writes unless YouTube actually moved it sideways.
   function onMutations(records) {
     for (var i = 0; i < records.length; i++) {
       if (records[i].type !== 'attributes') return process();
     }
     for (var j = 0; j < records.length; j++) {
       var t = records[j].target;
-      if (t.classList && t.classList.contains('caption-window')) centerWindow(t);
+      if (!t.classList) continue;
+      if (t.classList.contains('caption-window')) { centerWindow(t); fitRollup(t); }
+      else if (t.classList.contains('captions-text') && t.parentNode) fitRollup(t.parentNode);
     }
     containerObserver.takeRecords();  // ignore the re-centering writes we just made
   }
